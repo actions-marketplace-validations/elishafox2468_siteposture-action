@@ -1,0 +1,35 @@
+name: "SitePosture Website Security Headers Check"
+description: "Fail CI when a site's security headers, HTTPS/HSTS or launch-readiness grade drops below your threshold. Free, no API key."
+author: "SitePosture"
+branding:
+  icon: "lock"
+  color: "blue"
+inputs:
+  urls:
+    description: "Comma- or newline-separated sites to scan (e.g. example.com, https://staging.example.com)"
+    required: true
+  min-grade:
+    description: "Lowest acceptable letter grade (A, B, C, D or F). The step fails if any site scores below it."
+    required: false
+    default: "B"
+  fresh:
+    description: "Set to true to skip the 10-minute result cache and force a new scan"
+    required: false
+    default: "true"
+outputs:
+  report:
+    description: "Markdown table with each site's grade and scores"
+    value: ${{ steps.scan.outputs.report }}
+  lowest-grade:
+    description: "Lowest grade across the scanned sites"
+    value: ${{ steps.scan.outputs.lowest-grade }}
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        SP_URLS: ${{ inputs.urls }}
+        SP_MIN_GRADE: ${{ inputs.min-grade }}
+        SP_FRESH: ${{ inputs.fresh }}
+      run: bash "${{ github.action_path }}/scan.sh"
